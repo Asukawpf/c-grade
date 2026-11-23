@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26 级 C 语言考核 · 成绩查询 — 深蓝实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2f0ea;
+    --paper-2:#e9e6de;
+    --ink:#15140f;
+    --ink-2:#3a3833;
+    --ink-3:#7a766c;
+    --rule:#d3cfc4;
+    --rule-2:#c0bcb0;
+    --blue:#1b3a6b;
+    --blue-soft:#2f5a94;
+    --seal:#a8322a;
+    --white:#faf9f6;
+
+    --serif:"Instrument Serif","Songti SC","Source Han Serif SC","Noto Serif SC",Georgia,serif;
+    --sans:"Inter Tight","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+
+    --gut:clamp(20px,5vw,64px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-weight:400;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    /* 纸张颗粒 + 极淡的印刷网点，避免纯平面的"AI 白" */
+    background-image:
+      radial-gradient(rgba(21,20,15,.045) .5px, transparent .5px),
+      radial-gradient(rgba(21,20,15,.030) .5px, transparent .5px);
+    background-size:3px 3px, 7px 7px;
+    background-position:0 0, 1px 2px;
+  }
+  ::selection{background:var(--blue);color:var(--paper)}
+
+  /* ---------- 版面骨架 ---------- */
+  .frame{
+    max-width:1180px;margin:0 auto;
+    padding:0 var(--gut);
+    position:relative;
+  }
+  .rule{height:1px;background:var(--rule);border:0}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;padding:22px 0 14px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-3);
+  }
+  .topbar b{color:var(--ink);font-weight:500;letter-spacing:.18em}
+  .topbar .dot{
+    display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:var(--seal);vertical-align:middle;margin-right:7px;
+    transform:translateY(-1px);
+  }
+
+  /* ---------- 报头 ---------- */
+  .masthead{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:end;gap:28px;
+    padding:clamp(28px,6vw,64px) 0 clamp(22px,4vw,40px);
+  }
+  .kicker{
+    font-family:var(--mono);font-size:11px;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:18px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(44px,8.4vw,86px);
+    line-height:.94;
+    letter-spacing:-.015em;
+    text-wrap:balance;
+  }
+  h1 em{font-style:italic;color:var(--blue)}
+  .lede{
+    margin-top:22px;max-width:46ch;
+    font-size:clamp(14px,1.6vw,16px);line-height:1.65;color:var(--ink-2);
+  }
+  .lede strong{font-weight:500;color:var(--ink)}
+
+  /* 右侧元信息栏（英伦式排印细节） */
+  .meta{
+    display:grid;gap:14px;
+    padding-bottom:6px;
+    min-width:170px;
+  }
+  .meta dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px}
+  .meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);padding-top:2px}
+  .meta dd{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+  .seal{
+    width:64px;height:64px;border:1px solid var(--seal);color:var(--seal);
+    border-radius:50%;
+    display:grid;place-items:center;text-align:center;
+    font-family:var(--serif);font-size:13px;line-height:1.1;letter-spacing:.02em;
+    transform:rotate(-7deg);
+    opacity:.85;
+  }
+  .seal span{display:block}
+
+  /* ---------- 查询区 ---------- */
+  .query{
+    border-top:2px solid var(--ink);
+    padding:clamp(22px,3.4vw,34px) 0 clamp(26px,4vw,44px);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);
+    gap:clamp(24px,4vw,56px);
+  }
+  .field,.aside{min-width:0}
+  .field label{
+    display:block;font-family:var(--mono);font-size:10px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);
+    margin-bottom:10px;
+  }
+  .inputline{
+    display:flex;align-items:center;gap:0;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:8px;
+    transition:border-color .3s;
+  }
+  .inputline:focus-within{border-color:var(--blue);box-shadow:0 1px 0 0 var(--blue)}
+  input{
+    flex:1;min-width:0;border:0;background:transparent;outline:none;
+    font-family:var(--mono);font-size:clamp(20px,3vw,26px);
+    font-weight:300;letter-spacing:.06em;color:var(--ink);
+    padding:4px 0;
+  }
+  input::placeholder{color:#b5b0a4;letter-spacing:.04em}
+  .go{
+    border:0;background:transparent;cursor:pointer;
+    font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink);
+    display:inline-flex;align-items:center;gap:9px;
+    padding:8px 0 8px 18px;white-space:nowrap;
+  }
+  .go svg{width:22px;height:9px;overflow:visible}
+  .go svg path{stroke:currentColor;stroke-width:1;fill:none;transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
+  .go:hover svg path{transform:translateX(5px)}
+  .go:hover{color:var(--blue)}
+  .note{
+    margin-top:14px;font-size:12.5px;color:var(--ink-3);
+    min-height:1.4em;transition:color .2s;
+  }
+  .note.err{color:var(--seal)}
+
+  /* 右栏：规则 / 说明 */
+  .aside{border-left:1px solid var(--rule);padding-left:clamp(18px,2.4vw,28px)}
+  .aside h2{
+    font-family:var(--mono);font-size:10px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-3);font-weight:400;margin-bottom:12px;
+  }
+  .aside p{font-size:13px;line-height:1.75;color:var(--ink-2)}
+  .aside p + h2{margin-top:22px}
+
+  /* ---------- 结果 ---------- */
+  .result{padding:0 0 clamp(30px,5vw,56px);overflow:hidden}
+  .result[hidden]{display:none}
+  .card{
+    border-top:1px solid var(--rule);
+    padding-top:clamp(22px,3vw,34px);
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    gap:clamp(24px,4vw,56px);
+    animation:rise .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .who small{
+    font-family:var(--mono);font-size:10px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:12px;
+  }
+  .who .nm{
+    font-family:var(--serif);font-size:clamp(38px,6vw,56px);
+    line-height:1;letter-spacing:-.01em;
+  }
+  .who .id{
+    margin-top:12px;font-family:var(--mono);font-size:13px;
+    color:var(--ink-3);letter-spacing:.08em;
+  }
+
+  .figures{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule)}
+  .fig{
+    background:var(--paper);padding:clamp(12px,2vw,18px) clamp(12px,2vw,20px);
+  }
+  .fig .k{
+    font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-3);
+  }
+  .fig .v{
+    font-family:var(--mono);font-weight:300;
+    font-size:clamp(34px,5vw,50px);line-height:1.05;
+    font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    margin-top:8px;
+  }
+  .fig .v sup{
+    font-size:.34em;font-weight:400;letter-spacing:0;
+    vertical-align:super;color:var(--ink-3);margin-left:3px;
+  }
+  .fig.hl .v{color:var(--blue)}
+  .fig .sub{font-size:11px;color:var(--ink-3);margin-top:4px;letter-spacing:.02em}
+
+  .scale{
+    grid-column:1/-1;margin-top:18px;
+  }
+  .track{
+    position:relative;height:2px;background:var(--rule-2);
+  }
+  .fill{
+    position:absolute;left:0;top:0;height:100%;width:0;
+    background:var(--blue);
+    transition:width 1.1s cubic-bezier(.16,1,.3,1);
+  }
+  .fill::after{
+    content:"";position:absolute;right:-3px;top:-3px;
+    width:8px;height:8px;border-radius:50%;background:var(--blue);
+  }
+  .ticks{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+    color:var(--ink-3);margin-top:8px;text-transform:uppercase;
+  }
+
+  /* ---------- 名单 ---------- */
+  .roster{border-top:2px solid var(--ink);padding:clamp(20px,3vw,30px) 0 clamp(40px,6vw,72px)}
+  .roster-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;margin-bottom:6px;
+  }
+  .roster-head h2{
+    font-family:var(--serif);font-size:clamp(24px,3.4vw,32px);
+    font-weight:400;letter-spacing:-.01em;
+  }
+  .roster-head h2 i{font-style:italic;color:var(--ink-3);font-size:.7em;margin-left:8px}
+  .toggle{
+    border:0;background:transparent;cursor:pointer;color:var(--ink-3);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;padding:6px 0;
+    border-bottom:1px solid transparent;transition:.25s;
+  }
+  .toggle:hover{color:var(--ink);border-color:var(--ink)}
+
+  .tablewrap[hidden]{display:none}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+  thead th{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-3);font-weight:400;
+    text-align:left;padding:10px 8px;border-bottom:1px solid var(--ink);
+  }
+  thead th:first-child{width:52px;padding-left:0}
+  tbody td{padding:11px 8px;border-bottom:1px solid rgba(211,207,196,.75)}
+  tbody td:first-child{padding-left:0}
+  tbody tr{transition:background .2s}
+  tbody tr:hover{background:rgba(27,58,107,.05)}
+  td.rk{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  td.nm{font-weight:500;letter-spacing:.02em}
+  td.id{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  tr.me{background:rgba(27,58,107,.08)}
+  tr.me td.nm{color:var(--blue)}
+  tr.me td.rk{color:var(--blue);font-weight:500}
+  tr.me td.nm::after{
+    content:"你";font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+    color:var(--white);background:var(--blue);
+    padding:1px 5px;margin-left:8px;vertical-align:1px;
+  }
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    border-top:1px solid var(--rule);
+    padding:20px 0 34px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-3);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:860px){
+    .masthead{grid-template-columns:1fr;gap:24px}
+    .meta{grid-auto-flow:column;justify-content:start;align-items:end;gap:28px}
+    .seal{width:56px;height:56px;font-size:11px}
+    .query{grid-template-columns:1fr}
+    .aside{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:20px}
+    .card{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .figures{grid-template-columns:1fr 1fr}
+    .fig .v{font-size:34px}
+    .meta dl{display:none}
+    thead th:nth-child(3),tbody td.id{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+
+  <div class="topbar">
+    <span><b>Deep Blue Lab</b></span>
+    <span><span class="dot"></span>C Language Assessment · 2026</span>
+  </div>
+  <hr class="rule">
+
+  <header class="masthead">
+    <div>
+      <p class="kicker">Grade Enquiry</p>
+      <h1>26 级 C 语言<br><em>考核成绩</em>查询</h1>
+      <p class="lede" id="lede">凭学号查询本次考核的<strong>分数</strong>与<strong>名次</strong>。成绩以本页为准，如有疑问请在公布后三日内联系带教。</p>
+    </div>
+    <div class="meta">
+      <div class="seal" aria-hidden="true"><span>深蓝<br>实验室</span></div>
+      <dl>
+        <dt>记录</dt><dd>19 份</dd>
+        <dt>均分</dt><dd id="mAvg">—</dd>
+        <dt>最高</dt><dd id="mMax">—</dd>
+      </dl>
+    </div>
+  </header>
+
+  <section class="query">
+    <div class="field">
+      <label for="sid">请输入学号</label>
+      <form class="inputline" id="form" autocomplete="off">
+        <input id="sid" type="text" inputmode="numeric" autocomplete="off"
+               spellcheck="false" maxlength="12" placeholder="2026 21 XXXX" aria-describedby="note">
+        <button class="go" type="submit" aria-label="查询">
+          查询
+          <svg viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5 H20 M16 0.5 L20.5 4.5 L16 8.5"/></svg>
+        </button>
+      </form>
+      <p class="note" id="note">共 19 位同学的成绩记录</p>
+    </div>
+    <aside class="aside">
+      <h2>说明</h2>
+      <p>输入完整的 10 位学号后按回车即可。名单仅显示姓名、学号与名次，不公开他人分数。</p>
+      <h2>评分</h2>
+      <p>本次考核满分 100 分，按作品完成情况排序；同分者按提交先后排列名次。</p>
+    </aside>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="card">
+      <div class="who">
+        <small>查询结果</small>
+        <div class="nm" id="rName"></div>
+        <div class="id" id="rSid"></div>
+      </div>
+
+      <div class="figures">
+        <div class="fig hl">
+          <div class="k">Score</div>
+          <div class="v" id="rScore"></div>
+          <div class="sub">考核分数</div>
+        </div>
+        <div class="fig">
+          <div class="k">Rank</div>
+          <div class="v"><span id="rRank"></span><sup>/19</sup></div>
+          <div class="sub">班级名次</div>
+        </div>
+        <div class="scale">
+          <div class="track"><div class="fill" id="rFill"></div></div>
+          <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="roster">
+    <div class="roster-head">
+      <h2>考核名单<i>Roster</i></h2>
+      <button class="toggle" id="rankBtn" type="button" aria-expanded="false" aria-controls="tablewrap">展开完整名单</button>
+    </div>
+    <div class="tablewrap" id="tablewrap" hidden>
+      <table>
+        <thead>
+          <tr><th>名次</th><th>姓名</th><th>学号</th></tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>深蓝实验室 · 26 级 C 语言考核</span>
+    <span>数据来源：作品完成情况成绩表</span>
+  </footer>
+
+</div>
+
+<script>
+const DATA = [
+{"name":"王思涵","sid":"2026213485","score":62,"rank":1},
+{"name":"任立晴","sid":"2026213113","score":60,"rank":2},
+{"name":"张文珺","sid":"2026213127","score":52,"rank":3},
+{"name":"邱春丽","sid":"2026213393","score":50,"rank":4},
+{"name":"许俊基","sid":"2026213130","score":50,"rank":5},
+{"name":"李承岢","sid":"2026213359","score":45,"rank":6},
+{"name":"李墨涵","sid":"2026213197","score":43,"rank":7},
+{"name":"张文杰","sid":"2026213095","score":42,"rank":8},
+{"name":"常世豪","sid":"2026213261","score":41,"rank":9},
+{"name":"王艺辅","sid":"2026213375","score":40,"rank":10},
+{"name":"李嘉轩","sid":"2026213228","score":31,"rank":11},
+{"name":"罗辰钰","sid":"2026213330","score":31,"rank":12},
+{"name":"许尧琪","sid":"2026213123","score":31,"rank":13},
+{"name":"赵文杰","sid":"2026213356","score":27,"rank":14},
+{"name":"崔景阳","sid":"2026213273","score":25,"rank":15},
+{"name":"付圆圆","sid":"2026213296","score":22,"rank":16},
+{"name":"赵晨宇","sid":"2026213480","score":14,"rank":17},
+{"name":"张艺诺","sid":"2026213111","score":9,"rank":18},
+{"name":"王诗涵","sid":"2026213382","score":0,"rank":19}
+];
+
+const MAX = 100;
+const $ = id => document.getElementById(id);
+const total = DATA.length;
+const sum = DATA.reduce((s,d)=>s+d.score,0);
+
+$('mAvg').textContent = (sum/total).toFixed(1);
+$('mMax').textContent = Math.max(...DATA.map(d=>d.score));
+
+const NOTE_IDLE = `共 ${total} 位同学的成绩记录`;
+let current = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function renderRoster(){
+  $('rankBody').innerHTML = DATA.map(d =>
+    `<tr data-sid="${d.sid}"><td class="rk">${pad(d.rank)}</td><td class="nm">${d.name}</td><td class="id">${d.sid}</td></tr>`
+  ).join('');
+  markMine();
+}
+function markMine(){
+  document.querySelectorAll('#rankBody tr').forEach(tr=>{
+    tr.classList.toggle('me', !!current && tr.dataset.sid === current);
+  });
+}
+
+function query(raw){
+  const note = $('note'), res = $('result');
+  const id = (raw ?? $('sid').value).trim().replace(/\s+/g,'');
+
+  if(!id){
+    note.className='note err'; note.textContent='请先输入学号。';
+    res.hidden = true; current = null; markMine(); return;
+  }
+  const hit = DATA.find(d => d.sid === id);
+  if(!hit){
+    note.className='note err'; note.textContent = `未找到学号 ${id} 的成绩记录，请核对后重试。`;
+    res.hidden = true; current = null; markMine(); return;
+  }
+
+  note.className='note'; note.textContent = NOTE_IDLE;
+  current = hit.sid;
+
+  $('rName').textContent = hit.name;
+  $('rSid').textContent  = 'No. ' + hit.sid;
+  $('rScore').textContent = hit.score;
+  $('rRank').textContent  = pad(hit.rank);
+  res.hidden = false;
+
+  const fill = $('rFill');
+  fill.style.width = '0%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    fill.style.width = Math.min(hit.score / MAX * 100, 100) + '%';
+  }));
+
+  markMine();
+  res.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+$('form').addEventListener('submit', e => { e.preventDefault(); query(); });
+$('sid').addEventListener('input', ()=>{
+  $('note').className='note'; $('note').textContent = NOTE_IDLE;
+});
+$('rankBtn').addEventListener('click', ()=>{
+  const wrap = $('tablewrap');
+  const open = wrap.hasAttribute('hidden');
+  if(open) renderRoster();
+  wrap.toggleAttribute('hidden', !open);
+  $('rankBtn').textContent = open ? '收起名单' : '展开完整名单';
+  $('rankBtn').setAttribute('aria-expanded', String(open));
+});
+</script>
+</body>
+</html>
