@@ -126,6 +126,7 @@
     letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);
     margin-bottom:10px;
   }
+  .fieldrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.6vw,32px)}
   .inputline{
     display:flex;align-items:center;gap:0;
     border-bottom:1px solid var(--ink);
@@ -135,22 +136,27 @@
   .inputline:focus-within{border-color:var(--blue);box-shadow:0 1px 0 0 var(--blue)}
   input{
     flex:1;min-width:0;border:0;background:transparent;outline:none;
-    font-family:var(--mono);font-size:clamp(20px,3vw,26px);
+    font-family:var(--mono);font-size:clamp(17px,2.3vw,22px);
     font-weight:300;letter-spacing:.06em;color:var(--ink);
     padding:4px 0;
   }
   input::placeholder{color:#b5b0a4;letter-spacing:.04em}
+  input[type=password]{letter-spacing:.22em}
+  .submitrow{margin-top:clamp(22px,3vw,30px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .go{
-    border:0;background:transparent;cursor:pointer;
+    border:0;background:var(--ink);cursor:pointer;color:var(--paper);
     font-family:var(--mono);font-size:11px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--ink);
-    display:inline-flex;align-items:center;gap:9px;
-    padding:8px 0 8px 18px;white-space:nowrap;
+    text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:12px;
+    padding:13px 22px;white-space:nowrap;
+    transition:background .25s,opacity .2s;
   }
   .go svg{width:22px;height:9px;overflow:visible}
   .go svg path{stroke:currentColor;stroke-width:1;fill:none;transition:transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
+  .go:hover{background:var(--blue)}
   .go:hover svg path{transform:translateX(5px)}
-  .go:hover{color:var(--blue)}
+  .go[disabled]{opacity:.45;cursor:default}
+  .go[disabled] svg path{transform:none}
   .note{
     margin-top:14px;font-size:12.5px;color:var(--ink-3);
     min-height:1.4em;transition:color .2s;
@@ -319,36 +325,50 @@
     <div>
       <p class="kicker">Grade Enquiry</p>
       <h1>26 级 C 语言<br><em>考核成绩</em>查询</h1>
-      <p class="lede" id="lede">凭学号查询本次考核的<strong>分数</strong>与<strong>名次</strong>。成绩以本页为准，如有疑问请在公布后三日内联系带教。</p>
+      <p class="lede" id="lede">凭<strong>学号</strong>与<strong>查询密码</strong>解锁本次考核的分数与名次。成绩以加密形式存放，密码只在你的浏览器内使用。</p>
     </div>
     <div class="meta">
       <div class="seal" aria-hidden="true"><span>深蓝<br>实验室</span></div>
       <dl>
-        <dt>记录</dt><dd>19 份</dd>
-        <dt>均分</dt><dd id="mAvg">—</dd>
-        <dt>最高</dt><dd id="mMax">—</dd>
+        <dt>记录</dt><dd id="mCount">— 份</dd>
+        <dt>加密</dt><dd>AES-256</dd>
       </dl>
     </div>
   </header>
 
   <section class="query">
     <div class="field">
-      <label for="sid">请输入学号</label>
-      <form class="inputline" id="form" autocomplete="off">
-        <input id="sid" type="text" inputmode="numeric" autocomplete="off"
-               spellcheck="false" maxlength="12" placeholder="2026 21 XXXX" aria-describedby="note">
-        <button class="go" type="submit" aria-label="查询">
-          查询
-          <svg viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5 H20 M16 0.5 L20.5 4.5 L16 8.5"/></svg>
-        </button>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="fieldrow">
+          <div class="sub">
+            <label for="sid">学号</label>
+            <div class="inputline">
+              <input id="sid" type="text" inputmode="numeric" autocomplete="username"
+                     spellcheck="false" maxlength="12" placeholder="10 位学号" aria-describedby="note">
+            </div>
+          </div>
+          <div class="sub">
+            <label for="pw">查询密码</label>
+            <div class="inputline">
+              <input id="pw" type="password" autocomplete="current-password"
+                     spellcheck="false" maxlength="64" placeholder="你登记的密码" aria-describedby="note">
+            </div>
+          </div>
+        </div>
+        <div class="submitrow">
+          <button class="go" type="submit" id="goBtn">
+            解锁成绩
+            <svg viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5 H20 M16 0.5 L20.5 4.5 L16 8.5"/></svg>
+          </button>
+        </div>
+        <p class="note" id="note">请填写学号与你登记时的查询密码。</p>
       </form>
-      <p class="note" id="note">共 19 位同学的成绩记录</p>
     </div>
     <aside class="aside">
       <h2>说明</h2>
-      <p>输入完整的 10 位学号后按回车即可。名单仅显示姓名、学号与名次，不公开他人分数。</p>
+      <p>成绩以加密形式存放：必须同时填写<strong>学号</strong>与<strong>你登记的查询密码</strong>，解密只在你自己的浏览器内完成，密码不会上传。</p>
       <h2>评分</h2>
-      <p>本次考核满分 100 分，按作品完成情况排序；同分者按提交先后排列名次。</p>
+      <p>满分 100 分，按作品完成情况排序；同分者按提交先后排列名次。</p>
     </aside>
   </section>
 
@@ -401,99 +421,143 @@
 
 </div>
 
+<script src="data.js"></script>
 <script>
-const DATA = [
-{"name":"王思涵","sid":"2026213485","score":62,"rank":1},
-{"name":"任立晴","sid":"2026213113","score":60,"rank":2},
-{"name":"张文珺","sid":"2026213127","score":52,"rank":3},
-{"name":"邱春丽","sid":"2026213393","score":50,"rank":4},
-{"name":"许俊基","sid":"2026213130","score":50,"rank":5},
-{"name":"李承岢","sid":"2026213359","score":45,"rank":6},
-{"name":"李墨涵","sid":"2026213197","score":43,"rank":7},
-{"name":"张文杰","sid":"2026213095","score":42,"rank":8},
-{"name":"常世豪","sid":"2026213261","score":41,"rank":9},
-{"name":"王艺辅","sid":"2026213375","score":40,"rank":10},
-{"name":"李嘉轩","sid":"2026213228","score":31,"rank":11},
-{"name":"罗辰钰","sid":"2026213330","score":31,"rank":12},
-{"name":"许尧琪","sid":"2026213123","score":31,"rank":13},
-{"name":"赵文杰","sid":"2026213356","score":27,"rank":14},
-{"name":"崔景阳","sid":"2026213273","score":25,"rank":15},
-{"name":"付圆圆","sid":"2026213296","score":22,"rank":16},
-{"name":"赵晨宇","sid":"2026213480","score":14,"rank":17},
-{"name":"张艺诺","sid":"2026213111","score":9,"rank":18},
-{"name":"王诗涵","sid":"2026213382","score":0,"rank":19}
-];
+(function(){
+  "use strict";
 
-const MAX = 100;
-const $ = id => document.getElementById(id);
-const total = DATA.length;
-const sum = DATA.reduce((s,d)=>s+d.score,0);
+  const D = window.EXAM_DATA;
+  if(!D){ document.getElementById('note').textContent = '成绩数据加载失败，请刷新页面重试。'; return; }
 
-$('mAvg').textContent = (sum/total).toFixed(1);
-$('mMax').textContent = Math.max(...DATA.map(d=>d.score));
+  const $ = id => document.getElementById(id);
+  const MAX = 100;
+  const SALT_LEN = 16, NONCE_LEN = 12, TAG_LEN = 16;
+  const enc = new TextEncoder(), dec = new TextDecoder();
 
-const NOTE_IDLE = `共 ${total} 位同学的成绩记录`;
-let current = null;
+  const total = D.roster.length;
+  $('mCount').textContent = total + ' 份';
+  const NOTE_IDLE = '请填写学号与你登记时的查询密码。';
+  let current = null;
 
-function pad(n){ return String(n).padStart(2,'0'); }
+  const pad = n => String(n).padStart(2, '0');
 
-function renderRoster(){
-  $('rankBody').innerHTML = DATA.map(d =>
-    `<tr data-sid="${d.sid}"><td class="rk">${pad(d.rank)}</td><td class="nm">${d.name}</td><td class="id">${d.sid}</td></tr>`
-  ).join('');
-  markMine();
-}
-function markMine(){
-  document.querySelectorAll('#rankBody tr').forEach(tr=>{
-    tr.classList.toggle('me', !!current && tr.dataset.sid === current);
-  });
-}
-
-function query(raw){
-  const note = $('note'), res = $('result');
-  const id = (raw ?? $('sid').value).trim().replace(/\s+/g,'');
-
-  if(!id){
-    note.className='note err'; note.textContent='请先输入学号。';
-    res.hidden = true; current = null; markMine(); return;
-  }
-  const hit = DATA.find(d => d.sid === id);
-  if(!hit){
-    note.className='note err'; note.textContent = `未找到学号 ${id} 的成绩记录，请核对后重试。`;
-    res.hidden = true; current = null; markMine(); return;
+  function b64ToBytes(b64){
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
   }
 
-  note.className='note'; note.textContent = NOTE_IDLE;
-  current = hit.sid;
+  // PBKDF2( MARK|学号|密码 , salt ) -> AES-256-GCM 密钥
+  async function deriveKey(password, sid, salt){
+    const base = await crypto.subtle.importKey(
+      'raw', enc.encode('2026CLAB|' + sid + '|' + password), 'PBKDF2', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name:'PBKDF2', salt, iterations: D.iter, hash:'SHA-256' },
+      base, { name:'AES-GCM', length:256 }, false, ['decrypt']
+    );
+  }
 
-  $('rName').textContent = hit.name;
-  $('rSid').textContent  = 'No. ' + hit.sid;
-  $('rScore').textContent = hit.score;
-  $('rRank').textContent  = pad(hit.rank);
-  res.hidden = false;
+  async function unlock(sid, password){
+    const blob = D.sealed[sid];
+    if(!blob) return { error:'no-record' };
+    const bytes = b64ToBytes(blob);
+    const salt  = bytes.subarray(0, SALT_LEN);
+    const nonce = bytes.subarray(SALT_LEN, SALT_LEN + NONCE_LEN);
+    const tag   = bytes.subarray(SALT_LEN + NONCE_LEN, SALT_LEN + NONCE_LEN + TAG_LEN);
+    const ct    = bytes.subarray(SALT_LEN + NONCE_LEN + TAG_LEN);
+    try{
+      const key = await deriveKey(password, sid, salt);
+      // WebCrypto 要求 tag 拼在密文尾部
+      const combined = new Uint8Array(ct.length + tag.length);
+      combined.set(ct, 0); combined.set(tag, ct.length);
+      const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:nonce, tagLength:128 }, key, combined);
+      return { data: JSON.parse(dec.decode(plain)) };
+    }catch(e){
+      return { error:'bad-password' };
+    }
+  }
 
-  const fill = $('rFill');
-  fill.style.width = '0%';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    fill.style.width = Math.min(hit.score / MAX * 100, 100) + '%';
+  function renderRoster(){
+    $('rankBody').innerHTML = D.roster.map(d =>
+      `<tr data-sid="${d.s}"><td class="rk">${pad(d.r)}</td><td class="nm">${d.n}</td><td class="id">${d.s}</td></tr>`
+    ).join('');
+    markMine();
+  }
+  function markMine(){
+    document.querySelectorAll('#rankBody tr').forEach(tr=>{
+      tr.classList.toggle('me', !!current && tr.dataset.sid === current);
+    });
+  }
+  function reset(){
+    $('result').hidden = true;
+    current = null;
+    markMine();
+  }
+  function fail(text){
+    const note = $('note');
+    note.className = 'note err';
+    note.textContent = text;
+    reset();
+  }
+
+  async function query(){
+    const sid = $('sid').value.trim().replace(/\s+/g,'');
+    const pw  = $('pw').value;
+    const note = $('note');
+
+    if(!sid){ return fail('请先填写学号。'); }
+    if(!pw){ return fail('请填写你登记时的查询密码。'); }
+    if(!D.sealed[sid]){ return fail(`学号 ${sid} 不在本次考核名单内，请核对。`); }
+
+    const btn = $('goBtn');
+    btn.disabled = true;
+    note.className = 'note';
+    note.textContent = '正在本地解密…';
+
+    const r = await unlock(sid, pw);
+    btn.disabled = false;
+
+    if(r.error){
+      return fail('学号与密码不匹配，请核对后重试。');
+    }
+
+    const hit = r.data;
+    note.className = 'note';
+    note.textContent = NOTE_IDLE;
+    current = sid;
+
+    $('rName').textContent  = hit.n;
+    $('rSid').textContent   = 'No. ' + sid;
+    $('rScore').textContent = hit.sc;
+    $('rRank').textContent  = pad(hit.r);
+    $('result').hidden = false;
+
+    const fill = $('rFill');
+    fill.style.width = '0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      fill.style.width = Math.min(hit.sc / MAX * 100, 100) + '%';
+    }));
+
+    markMine();
+    $('result').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  $('form').addEventListener('submit', e => { e.preventDefault(); query(); });
+  ['sid','pw'].forEach(id => $(id).addEventListener('input', ()=>{
+    const note = $('note');
+    if(note.classList.contains('err')){ note.className='note'; note.textContent = NOTE_IDLE; }
   }));
-
-  markMine();
-  res.scrollIntoView({behavior:'smooth', block:'nearest'});
-}
-
-$('form').addEventListener('submit', e => { e.preventDefault(); query(); });
-$('sid').addEventListener('input', ()=>{
-  $('note').className='note'; $('note').textContent = NOTE_IDLE;
-});
-$('rankBtn').addEventListener('click', ()=>{
-  const wrap = $('tablewrap');
-  const open = wrap.hasAttribute('hidden');
-  if(open) renderRoster();
-  wrap.toggleAttribute('hidden', !open);
-  $('rankBtn').textContent = open ? '收起名单' : '展开完整名单';
-  $('rankBtn').setAttribute('aria-expanded', String(open));
-});
+  $('rankBtn').addEventListener('click', ()=>{
+    const wrap = $('tablewrap');
+    const open = wrap.hasAttribute('hidden');
+    if(open) renderRoster();
+    wrap.toggleAttribute('hidden', !open);
+    $('rankBtn').textContent = open ? '收起名单' : '展开完整名单';
+    $('rankBtn').setAttribute('aria-expanded', String(open));
+  });
+})();
 </script>
 </body>
 </html>
